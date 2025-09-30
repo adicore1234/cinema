@@ -1,0 +1,2610 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>אולם קולנוע אונליין 2.0</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #000;
+            color: #fff;
+            overflow: hidden;
+        }
+
+        #loginScreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .loginBox {
+            background: rgba(255, 255, 255, 0.98);
+            padding: 50px;
+            border-radius: 25px;
+            text-align: center;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.4);
+            max-width: 500px;
+        }
+
+        .loginBox h1 {
+            color: #667eea;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+
+        .loginBox input {
+            width: 100%;
+            padding: 18px;
+            font-size: 18px;
+            border: 3px solid #667eea;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .avatarSelection {
+            margin: 25px 0;
+        }
+
+        .avatarSelection h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .avatarGrid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .avatarOption {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: 3px solid #ddd;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+        }
+
+        .avatarOption:hover {
+            transform: scale(1.15);
+            border-color: #667eea;
+        }
+
+        .avatarOption.selected {
+            border: 4px solid #4ade80;
+            transform: scale(1.2);
+            box-shadow: 0 0 20px rgba(74, 222, 128, 0.6);
+        }
+
+        .loginBox button {
+            width: 100%;
+            padding: 18px;
+            font-size: 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .loginBox button:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        #gameContainer {
+            display: none;
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+        }
+
+        #cinemaCanvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        #chatBox {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            width: 380px;
+            height: 500px;
+            background: rgba(10, 10, 20, 0.95);
+            border-radius: 20px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.7);
+            border: 2px solid rgba(102, 126, 234, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        #chatBox.hidden {
+            transform: translateX(-420px);
+        }
+
+        #chatToggle {
+            position: fixed;
+            bottom: 240px;
+            left: 20px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            cursor: pointer;
+            font-size: 24px;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 30px rgba(102, 126, 234, 0.6);
+            transition: all 0.3s;
+            z-index: 100;
+        }
+
+        #chatToggle:hover {
+            transform: scale(1.1);
+        }
+
+        #chatMessages {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 15px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+        }
+
+        .chatMessage {
+            margin-bottom: 12px;
+            padding: 10px 12px;
+            background: rgba(102, 126, 234, 0.15);
+            border-radius: 10px;
+            border-left: 3px solid #667eea;
+            word-wrap: break-word;
+            animation: slideIn 0.3s;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .chatMessage .username {
+            color: #667eea;
+            font-weight: bold;
+            margin-left: 5px;
+        }
+
+        #chatInputContainer {
+            display: flex;
+            gap: 12px;
+        }
+
+        #chatInput {
+            flex: 1;
+            padding: 14px;
+            border: 2px solid #667eea;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.08);
+            color: white;
+            font-size: 15px;
+        }
+
+        #sendBtn {
+            padding: 14px 24px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        #sendBtn:hover {
+            background: #5568d3;
+        }
+
+        #voiceBtn {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            cursor: pointer;
+            font-size: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 30px rgba(102, 126, 234, 0.6);
+            transition: all 0.3s;
+            gap: 5px;
+        }
+
+        #voiceBtn .btnLabel {
+            font-size: 11px;
+            font-weight: bold;
+            color: rgba(255,255,255,0.9);
+        }
+
+        #voiceBtn:hover {
+            background: linear-gradient(135deg, #5568d3, #653a8a);
+            transform: scale(1.1);
+        }
+
+        #voiceBtn.active {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 8px 30px rgba(231, 76, 60, 0.6); }
+            50% { transform: scale(1.15); box-shadow: 0 8px 40px rgba(231, 76, 60, 0.9); }
+        }
+
+        #controls {
+            position: fixed;
+            top: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(10, 10, 20, 0.95);
+            padding: 18px 35px;
+            border-radius: 20px;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            border: 2px solid rgba(102, 126, 234, 0.3);
+        }
+
+        #controls button {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 15px;
+            transition: all 0.3s;
+        }
+
+        #controls button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        #userCount {
+            color: #4ade80;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        #pingDisplay {
+            color: #fbbf24;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        #instructions {
+            position: fixed;
+            bottom: 140px;
+            left: 30px;
+            background: rgba(10, 10, 20, 0.95);
+            padding: 20px;
+            border-radius: 15px;
+            font-size: 14px;
+            line-height: 2;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border: 2px solid rgba(102, 126, 234, 0.3);
+        }
+
+        #snackBar {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            background: rgba(10, 10, 20, 0.95);
+            padding: 25px;
+            border-radius: 20px;
+            width: 320px;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.7);
+            border: 2px solid rgba(102, 126, 234, 0.3);
+            display: none;
+        }
+
+        #snackBar h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 20px;
+            text-align: center;
+        }
+
+        .snackItem {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            margin-bottom: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .snackItem:hover {
+            background: rgba(102, 126, 234, 0.2);
+            transform: translateX(-5px);
+        }
+
+        .snackItem span {
+            font-size: 16px;
+        }
+
+        .snackItem .price {
+            color: #4ade80;
+            font-weight: bold;
+        }
+
+        #inventory {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            background: rgba(10, 10, 20, 0.95);
+            padding: 20px;
+            border-radius: 15px;
+            min-width: 200px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border: 2px solid rgba(102, 126, 234, 0.3);
+        }
+
+        #moneyDisplay {
+            position: fixed;
+            top: 100px;
+            left: 20px;
+            background: rgba(10, 10, 20, 0.95);
+            padding: 20px;
+            border-radius: 15px;
+            min-width: 200px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border: 2px solid rgba(102, 126, 234, 0.3);
+        }
+
+        #moneyDisplay h3 {
+            color: #4ade80;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        #moneyAmount {
+            font-size: 32px;
+            color: #4ade80;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        #inventory h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .inventoryItem {
+            padding: 8px;
+            margin-bottom: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        #hiddenVideo {
+            display: none;
+        }
+
+        #notification {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(102, 126, 234, 0.95);
+            padding: 30px 50px;
+            border-radius: 20px;
+            font-size: 20px;
+            font-weight: bold;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+            display: none;
+            animation: popIn 0.3s;
+            z-index: 999;
+        }
+
+        @keyframes popIn {
+            from { transform: translate(-50%, -50%) scale(0); }
+            to { transform: translate(-50%, -50%) scale(1); }
+        }
+
+        #hockeyGame {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            display: none;
+            z-index: 2000;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #hockeyCanvas {
+            border: 4px solid #667eea;
+            box-shadow: 0 0 40px rgba(102, 126, 234, 0.8);
+            border-radius: 10px;
+        }
+
+        #hockeyScore {
+            position: absolute;
+            top: 40px;
+            font-size: 48px;
+            color: white;
+            font-weight: bold;
+            text-shadow: 0 0 20px rgba(102, 126, 234, 0.8);
+        }
+
+        #hockeyTimer {
+            position: absolute;
+            top: 100px;
+            font-size: 32px;
+            color: #4ade80;
+            font-weight: bold;
+        }
+
+        #hockeyClose {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            padding: 15px 30px;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        #hockeyButton {
+            position: fixed;
+            top: 25px;
+            right: 20px;
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #4ade80, #3b9c5f);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 16px;
+            box-shadow: 0 5px 20px rgba(74, 222, 128, 0.5);
+            transition: all 0.3s;
+        }
+
+        #hockeyButton:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(74, 222, 128, 0.7);
+        }
+
+        #airHockeyButton {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 16px;
+            box-shadow: 0 5px 20px rgba(245, 87, 108, 0.5);
+            transition: all 0.3s;
+        }
+
+        #airHockeyButton:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(245, 87, 108, 0.7);
+        }
+
+        #racingButton {
+            position: fixed;
+            top: 135px;
+            right: 20px;
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #ff6b6b, #ffa500);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 16px;
+            box-shadow: 0 5px 20px rgba(255, 107, 107, 0.5);
+            transition: all 0.3s;
+        }
+
+        #racingButton:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 165, 0, 0.7);
+        }
+
+        #airHockeyLobby {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(10, 10, 20, 0.98);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+            border: 2px solid rgba(245, 87, 108, 0.5);
+            z-index: 3000;
+            display: none;
+            min-width: 500px;
+            max-width: 600px;
+        }
+
+        #airHockeyLobby h2 {
+            color: #f5576c;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 28px;
+        }
+
+        #airHockeyLobby .lobbyInfo {
+            background: rgba(245, 87, 108, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        #airHockeyLobby .playerList {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        #airHockeyLobby .playerItem {
+            padding: 15px;
+            background: rgba(102, 126, 234, 0.1);
+            margin-bottom: 10px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 2px solid rgba(102, 126, 234, 0.3);
+        }
+
+        #airHockeyLobby .playerItem .playerName {
+            font-size: 18px;
+            font-weight: bold;
+            color: #fff;
+        }
+
+        #airHockeyLobby .playerItem .playerPing {
+            color: #4ade80;
+            font-size: 14px;
+        }
+
+        #airHockeyLobby .startBtn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #4ade80, #3b9c5f);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            transition: all 0.3s;
+        }
+
+        #airHockeyLobby .startBtn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(74, 222, 128, 0.5);
+        }
+
+        #airHockeyLobby .startBtn:disabled {
+            background: #555;
+            cursor: not-allowed;
+        }
+
+        #airHockeyLobby .closeBtn {
+            width: 100%;
+            padding: 12px;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        #gameInvitePopup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            padding: 50px;
+            border-radius: 25px;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.8);
+            z-index: 3500;
+            display: none;
+            text-align: center;
+            animation: popIn 0.3s forwards;
+        }
+
+        #gameInvitePopup.show {
+            display: block;
+        }
+
+        #gameInvitePopup h2 {
+            color: white;
+            margin-bottom: 20px;
+            font-size: 28px;
+        }
+
+        #gameInvitePopup p {
+            color: white;
+            margin-bottom: 30px;
+            font-size: 18px;
+        }
+
+        #gameInvitePopup .btnGroup {
+            display: flex;
+            gap: 20px;
+        }
+
+        #gameInvitePopup button {
+            flex: 1;
+            padding: 18px 30px;
+            font-size: 18px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        #gameInvitePopup .acceptBtn {
+            background: #4ade80;
+            color: white;
+        }
+
+        #gameInvitePopup .acceptBtn:hover {
+            background: #3bc56b;
+            transform: translateY(-2px);
+        }
+
+        #gameInvitePopup .declineBtn {
+            background: #e74c3c;
+            color: white;
+        }
+
+        #gameInvitePopup .declineBtn:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+        }
+
+        #airHockeyGame {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            display: none;
+            z-index: 2000;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #airHockeyCanvas {
+            border: 4px solid #f5576c;
+            box-shadow: 0 0 40px rgba(245, 87, 108, 0.8);
+            border-radius: 10px;
+        }
+
+        #airHockeyScore {
+            position: absolute;
+            top: 40px;
+            font-size: 48px;
+            color: white;
+            font-weight: bold;
+            text-shadow: 0 0 20px rgba(245, 87, 108, 0.8);
+        }
+
+        #airHockeyClose {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            padding: 15px 30px;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div id="loginScreen">
+        <div class="loginBox">
+            <h1><i class="fas fa-film"></i> אולם קולנוע 2.0</h1>
+            <input type="text" id="usernameInput" placeholder="הכנס את שמך" maxlength="20">
+            
+            <div class="avatarSelection">
+                <h3>בחר אווטר:</h3>
+                <div class="avatarGrid">
+                    <div class="avatarOption selected" data-avatar="user"><i class="fas fa-user"></i></div>
+                    <div class="avatarOption" data-avatar="user-ninja"><i class="fas fa-user-ninja"></i></div>
+                    <div class="avatarOption" data-avatar="user-astronaut"><i class="fas fa-user-astronaut"></i></div>
+                    <div class="avatarOption" data-avatar="user-tie"><i class="fas fa-user-tie"></i></div>
+                    <div class="avatarOption" data-avatar="robot"><i class="fas fa-robot"></i></div>
+                    <div class="avatarOption" data-avatar="cat"><i class="fas fa-cat"></i></div>
+                    <div class="avatarOption" data-avatar="dog"><i class="fas fa-dog"></i></div>
+                    <div class="avatarOption" data-avatar="dragon"><i class="fas fa-dragon"></i></div>
+                    <div class="avatarOption" data-avatar="ghost"><i class="fas fa-ghost"></i></div>
+                    <div class="avatarOption" data-avatar="skull"><i class="fas fa-skull"></i></div>
+                </div>
+            </div>
+            
+            <button onclick="joinCinema()"><i class="fas fa-door-open"></i> כניסה לאולם</button>
+        </div>
+    </div>
+
+    <div id="gameContainer">
+        <canvas id="cinemaCanvas"></canvas>
+        
+        <video id="hiddenVideo" crossorigin="anonymous" loop>
+            <source src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" type="video/mp4">
+        </video>
+
+        <div id="controls">
+            <button id="playBtn" onclick="togglePlay()"><i class="fas fa-play"></i> הפעל</button>
+            <span id="userCount"><i class="fas fa-users"></i> 0 משתמשים</span>
+            <span id="pingDisplay"><i class="fas fa-signal"></i> <span id="pingValue">0</span> ms</span>
+        </div>
+
+        <div id="instructions">
+            <strong><i class="fas fa-gamepad"></i> שליטה:</strong><br>
+            <i class="fas fa-arrows-alt"></i> WASD / חצים - תנועה<br>
+            <i class="fas fa-chair"></i> E - ישיבה/עמידה (ליד כיסא)<br>
+            <i class="fas fa-microphone"></i> לחץ והחזק - דיבור<br>
+            <i class="fas fa-comment"></i> Enter - שליחת הודעה<br>
+            <i class="fas fa-store"></i> התקרב לדוכן - רכישה אוטומטית
+        </div>
+
+        <button id="voiceBtn">
+            <i class="fas fa-microphone"></i>
+            <span class="btnLabel">לחץ לדיבור</span>
+        </button>
+
+        <div id="snackBar">
+            <h3><i class="fas fa-store"></i> דוכן חטיפים</h3>
+            <div class="snackItem" onclick="buySnack('popcorn')">
+                <span><i class="fas fa-popcorn"></i> פופקורן גדול</span>
+                <span class="price">₪15</span>
+            </div>
+            <div class="snackItem" onclick="buySnack('cola')">
+                <span><i class="fas fa-wine-bottle"></i> קולה קרה</span>
+                <span class="price">₪12</span>
+            </div>
+            <div class="snackItem" onclick="buySnack('candy')">
+                <span><i class="fas fa-candy-cane"></i> ממתקים</span>
+                <span class="price">₪10</span>
+            </div>
+            <div class="snackItem" onclick="buySnack('nachos')">
+                <span><i class="fas fa-cheese"></i> נאצ'וס וגבינה</span>
+                <span class="price">₪18</span>
+            </div>
+        </div>
+
+        <div id="moneyDisplay">
+            <h3><i class="fas fa-wallet"></i> הכסף שלי:</h3>
+            <div id="moneyAmount">₪0</div>
+        </div>
+
+        <div id="inventory">
+            <h3><i class="fas fa-shopping-bag"></i> החטיפים שלי:</h3>
+            <div id="inventoryList"></div>
+        </div>
+
+        <div id="notification"></div>
+
+        <button id="hockeyButton" onclick="openHockeyGame()">
+            <i class="fas fa-hockey-puck"></i> הוקי קרח
+        </button>
+
+        <button id="airHockeyButton" onclick="openAirHockeyLobby()">
+            <i class="fas fa-table-tennis"></i> הוקי אוויר
+        </button>
+
+        <button id="racingButton" onclick="window.open('race.html', '_blank')">
+            <i class="fas fa-flag-checkered"></i> מירוץ מכוניות
+        </button>
+
+        <button id="chatToggle" onclick="toggleChat()">
+            <i class="fas fa-comments"></i>
+        </button>
+
+        <div id="chatBox">
+            <h3 style="color: #667eea; margin-bottom: 15px; font-size: 20px; text-align: center;">
+                <i class="fas fa-comments"></i> צ'אט
+            </h3>
+            <div id="chatMessages"></div>
+            <div id="chatInputContainer">
+                <input type="text" id="chatInput" placeholder="הקלד הודעה...">
+                <button id="sendBtn"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <div id="hockeyGame">
+        <button id="hockeyClose" onclick="closeHockeyGame()">
+            <i class="fas fa-times"></i> סגור
+        </button>
+        <div id="hockeyScore">0 : 0</div>
+        <div id="hockeyTimer">60s</div>
+        <canvas id="hockeyCanvas" width="800" height="600"></canvas>
+        <div style="color: white; margin-top: 20px; font-size: 18px;">
+            <strong>שחקן 1:</strong> W/A/S/D &nbsp;&nbsp;|&nbsp;&nbsp; <strong>שחקן 2:</strong> חצים
+        </div>
+    </div>
+
+    <div id="airHockeyGame">
+        <button id="airHockeyClose" onclick="closeAirHockeyGame()">
+            <i class="fas fa-times"></i> סגור
+        </button>
+        <div id="airHockeyScore">0 : 0</div>
+        <canvas id="airHockeyCanvas" width="900" height="600"></canvas>
+        <div style="color: white; margin-top: 20px; font-size: 18px;">
+            <strong>שליטה:</strong> העכבר - הזז את המחבט שלך
+        </div>
+    </div>
+
+    <div id="airHockeyLobby">
+        <h2><i class="fas fa-table-tennis"></i> לובי הוקי אוויר</h2>
+        <div class="lobbyInfo">
+            <div style="font-size: 20px; margin-bottom: 10px;">
+                <i class="fas fa-users"></i> שחקנים בלובי: <span id="lobbyCount">0</span>/2
+            </div>
+            <div style="font-size: 16px; color: #888;">
+                דרושים 2 שחקנים להתחלת משחק
+            </div>
+        </div>
+        <div class="playerList" id="lobbyPlayerList"></div>
+        <button class="startBtn" id="startGameBtn" onclick="startAirHockeyFromLobby()" disabled>
+            <i class="fas fa-play"></i> התחל משחק
+        </button>
+        <button class="closeBtn" onclick="closeAirHockeyLobby()">
+            <i class="fas fa-times"></i> סגור
+        </button>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <script>
+        let socket;
+        let username;
+        let selectedAvatar = 'user';
+        let scene, camera, renderer;
+        let avatars = {};
+        let myAvatar;
+        let keys = {};
+        let videoTexture, videoMesh;
+        let localStream;
+        let peerConnections = {};
+        let isSitting = false;
+        let mySeat = null;
+        let seats = [];
+        let inventory = [];
+        let lastPingTime = Date.now();
+        let currentPing = 0;
+        let snackStand = null;
+        let cashier = null;
+        let chatOpen = true;
+        let playerMoney = 0;
+
+        // פונקציה לפתיחה/סגירת צ'אט
+        function toggleChat() {
+            const chatBox = document.getElementById('chatBox');
+            chatOpen = !chatOpen;
+            if (chatOpen) {
+                chatBox.classList.remove('hidden');
+            } else {
+                chatBox.classList.add('hidden');
+            }
+        }
+
+        // בחירת אווטר
+        document.querySelectorAll('.avatarOption').forEach(option => {
+            option.onclick = function() {
+                document.querySelectorAll('.avatarOption').forEach(o => o.classList.remove('selected'));
+                this.classList.add('selected');
+                selectedAvatar = this.dataset.avatar;
+            };
+        });
+
+        function joinCinema() {
+            const input = document.getElementById('usernameInput').value.trim();
+            if (!input) {
+                alert('נא להזין שם!');
+                return;
+            }
+            username = input;
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('gameContainer').style.display = 'block';
+            initThreeJS();
+            initSocket();
+            initVoiceChat();
+            startPingMonitor();
+        }
+
+        function initThreeJS() {
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x050508);
+            scene.fog = new THREE.Fog(0x050508, 30, 80);
+
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.set(0, 6, 20);
+            camera.lookAt(0, 5, 0);
+
+            renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('cinemaCanvas'), antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+            // תאורה מתקדמת
+            const ambientLight = new THREE.AmbientLight(0x1a1a2e, 0.3);
+            scene.add(ambientLight);
+
+            // תאורה ראשית
+            const mainLight = new THREE.SpotLight(0xffffff, 1.2);
+            mainLight.position.set(0, 20, 10);
+            mainLight.castShadow = true;
+            mainLight.shadow.mapSize.width = 2048;
+            mainLight.shadow.mapSize.height = 2048;
+            mainLight.angle = Math.PI / 3;
+            mainLight.penumbra = 0.3;
+            scene.add(mainLight);
+
+            // תאורת מסך
+            const screenLight = new THREE.PointLight(0x667eea, 3, 40);
+            screenLight.position.set(0, 8, -10);
+            scene.add(screenLight);
+
+            // תאורות צד
+            const sideLight1 = new THREE.PointLight(0x764ba2, 0.5, 30);
+            sideLight1.position.set(-20, 5, 0);
+            scene.add(sideLight1);
+
+            const sideLight2 = new THREE.PointLight(0x764ba2, 0.5, 30);
+            sideLight2.position.set(20, 5, 0);
+            scene.add(sideLight2);
+
+            // רצפה מתקדמת
+            const floorGeometry = new THREE.PlaneGeometry(70, 50);
+            const floorMaterial = new THREE.MeshStandardMaterial({ 
+                color: 0x1a0a2e,
+                roughness: 0.7,
+                metalness: 0.3
+            });
+            const floor = new THREE.Mesh(floorGeometry, floorMaterial);
+            floor.rotation.x = -Math.PI / 2;
+            floor.receiveShadow = true;
+            scene.add(floor);
+
+            // קירות אולם
+            const wallMaterial = new THREE.MeshStandardMaterial({ 
+                color: 0x0f1419,
+                roughness: 0.9
+            });
+            
+            // קיר אחורי
+            const backWall = new THREE.Mesh(new THREE.PlaneGeometry(70, 25), wallMaterial);
+            backWall.position.set(0, 12.5, -20);
+            backWall.receiveShadow = true;
+            scene.add(backWall);
+
+            // קירות צד
+            const sideWall1 = new THREE.Mesh(new THREE.PlaneGeometry(50, 25), wallMaterial);
+            sideWall1.position.set(-35, 12.5, 5);
+            sideWall1.rotation.y = Math.PI / 2;
+            scene.add(sideWall1);
+
+            const sideWall2 = new THREE.Mesh(new THREE.PlaneGeometry(50, 25), wallMaterial);
+            sideWall2.position.set(35, 12.5, 5);
+            sideWall2.rotation.y = -Math.PI / 2;
+            scene.add(sideWall2);
+
+            // מסך קולנוע ענק!!!
+            const video = document.getElementById('hiddenVideo');
+            videoTexture = new THREE.VideoTexture(video);
+            videoTexture.minFilter = THREE.LinearFilter;
+            videoTexture.magFilter = THREE.LinearFilter;
+
+            const screenGeometry = new THREE.PlaneGeometry(50, 28);
+            const screenMaterial = new THREE.MeshBasicMaterial({ 
+                map: videoTexture,
+                emissive: 0x222222,
+                emissiveIntensity: 0.2
+            });
+            videoMesh = new THREE.Mesh(screenGeometry, screenMaterial);
+            videoMesh.position.set(0, 14, -19);
+            scene.add(videoMesh);
+
+            // מסגרת מפוארת למסך
+            const frameMaterial = new THREE.MeshStandardMaterial({ 
+                color: 0x0a0a0a,
+                metalness: 0.9,
+                roughness: 0.1
+            });
+            const frameThickness = 0.5;
+            
+            const topFrame = new THREE.Mesh(
+                new THREE.BoxGeometry(52, frameThickness, 0.8),
+                frameMaterial
+            );
+            topFrame.position.set(0, 28.2, -18.6);
+            topFrame.castShadow = true;
+            scene.add(topFrame);
+
+            const bottomFrame = new THREE.Mesh(
+                new THREE.BoxGeometry(52, frameThickness, 0.8),
+                frameMaterial
+            );
+            bottomFrame.position.set(0, -0.2, -18.6);
+            bottomFrame.castShadow = true;
+            scene.add(bottomFrame);
+
+            const sideFrame1 = new THREE.Mesh(
+                new THREE.BoxGeometry(frameThickness, 29, 0.8),
+                frameMaterial
+            );
+            sideFrame1.position.set(-25.75, 14, -18.6);
+            sideFrame1.castShadow = true;
+            scene.add(sideFrame1);
+
+            const sideFrame2 = new THREE.Mesh(
+                new THREE.BoxGeometry(frameThickness, 29, 0.8),
+                frameMaterial
+            );
+            sideFrame2.position.set(25.75, 14, -18.6);
+            sideFrame2.castShadow = true;
+            scene.add(sideFrame2);
+
+            // כסאות מתוקנים (כיוון נכון!)
+            const seatGeometry = new THREE.BoxGeometry(1, 0.5, 1);
+            const seatBackGeometry = new THREE.BoxGeometry(1, 1.5, 0.2);
+            const seatMaterial = new THREE.MeshStandardMaterial({ 
+                color: 0x8b0000,
+                roughness: 0.8,
+                metalness: 0.2
+            });
+
+            for (let row = 0; row < 7; row++) {
+                for (let col = 0; col < 10; col++) {
+                    const seatGroup = new THREE.Group();
+                    
+                    // בסיס כיסא
+                    const seatBase = new THREE.Mesh(seatGeometry, seatMaterial);
+                    seatBase.position.y = 0.25;
+                    seatBase.castShadow = true;
+                    seatBase.receiveShadow = true;
+                    seatGroup.add(seatBase);
+
+                    // משענת - הכיוון הנכון!
+                    const seatBack = new THREE.Mesh(seatBackGeometry, seatMaterial);
+                    seatBack.position.set(0, 1, 0.4); // Z חיובי = מאחורי הכיסא (הרחק מהמסך)
+                    seatBack.castShadow = true;
+                    seatBack.receiveShadow = true;
+                    seatGroup.add(seatBack);
+
+                    // ידיות
+                    const armGeometry = new THREE.BoxGeometry(0.1, 0.6, 0.6);
+                    const leftArm = new THREE.Mesh(armGeometry, seatMaterial);
+                    leftArm.position.set(-0.55, 0.5, 0);
+                    seatGroup.add(leftArm);
+
+                    const rightArm = new THREE.Mesh(armGeometry, seatMaterial);
+                    rightArm.position.set(0.55, 0.5, 0);
+                    seatGroup.add(rightArm);
+
+                    const x = (col - 4.5) * 2.8;
+                    const z = row * 3 + 4;
+                    seatGroup.position.set(x, 0, z);
+                    
+                    scene.add(seatGroup);
+                    seats.push({ 
+                        position: { x, y: 0.75, z: z - 0.3 }, // קדימה לכיוון המסך
+                        occupied: false, 
+                        group: seatGroup 
+                    });
+                }
+            }
+
+            // דוכן חטיפים מפואר!
+            const standGroup = new THREE.Group();
+            
+            // בסיס דוכן
+            const standBase = new THREE.Mesh(
+                new THREE.BoxGeometry(4, 2.5, 2),
+                new THREE.MeshStandardMaterial({ 
+                    color: 0xffd700,
+                    metalness: 0.3,
+                    roughness: 0.6
+                })
+            );
+            standBase.position.y = 1.25;
+            standBase.castShadow = true;
+            standBase.receiveShadow = true;
+            standGroup.add(standBase);
+
+            // משטח עליון
+            const standTop = new THREE.Mesh(
+                new THREE.BoxGeometry(4.5, 0.3, 2.3),
+                new THREE.MeshStandardMaterial({ 
+                    color: 0xff6b6b,
+                    metalness: 0.5,
+                    roughness: 0.3
+                })
+            );
+            standTop.position.y = 2.5;
+            standTop.castShadow = true;
+            standGroup.add(standTop);
+
+            // שלט
+            const signGeometry = new THREE.PlaneGeometry(3, 1);
+            const signMaterial = new THREE.MeshBasicMaterial({ 
+                color: 0xff69b4,
+                side: THREE.DoubleSide
+            });
+            const sign = new THREE.Mesh(signGeometry, signMaterial);
+            sign.position.set(0, 4, -1);
+            standGroup.add(sign);
+
+            // פופקורן על הדוכן (דקורציה)
+            const popcornGeometry = new THREE.BoxGeometry(0.5, 0.8, 0.5);
+            const popcornMaterial = new THREE.MeshStandardMaterial({ color: 0xffeb3b });
+            for (let i = 0; i < 3; i++) {
+                const popcorn = new THREE.Mesh(popcornGeometry, popcornMaterial);
+                popcorn.position.set(-1.5 + i, 2.8, 0.5);
+                popcorn.castShadow = true;
+                standGroup.add(popcorn);
+            }
+
+            // בקבוקי קולה
+            const bottleGeometry = new THREE.CylinderGeometry(0.15, 0.15, 0.7, 8);
+            const bottleMaterial = new THREE.MeshStandardMaterial({ 
+                color: 0xc0392b,
+                metalness: 0.7,
+                roughness: 0.2
+            });
+            for (let i = 0; i < 4; i++) {
+                const bottle = new THREE.Mesh(bottleGeometry, bottleMaterial);
+                bottle.position.set(-1 + i * 0.5, 2.85, -0.3);
+                bottle.castShadow = true;
+                standGroup.add(bottle);
+            }
+
+            // קופאית (אווטר)
+            cashier = createAvatar(0xffa500, 'user-tie');
+            cashier.position.set(0, 0.5, -0.8);
+            cashier.scale.set(0.7, 0.7, 0.7);
+            standGroup.add(cashier);
+
+            // תאורה לדוכן
+            const standLight = new THREE.PointLight(0xffd700, 2, 10);
+            standLight.position.set(0, 4, 0);
+            standLight.castShadow = true;
+            standGroup.add(standLight);
+
+            standGroup.position.set(25, 0, 10);
+            scene.add(standGroup);
+            snackStand = standGroup;
+
+            // האווטר שלי
+            myAvatar = createAvatar(0x4ade80, selectedAvatar);
+            myAvatar.position.set(0, 1, 15);
+            scene.add(myAvatar);
+
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+
+            document.addEventListener('keydown', (e) => { 
+                const key = e.key.toLowerCase();
+                keys[key] = true;
+                
+                // מניעת התנהגות ברירת מחדל
+                if (key === 'e') {
+                    e.preventDefault();
+                    toggleSitting();
+                }
+            });
+            
+            document.addEventListener('keyup', (e) => { 
+                keys[e.key.toLowerCase()] = false; 
+            });
+
+            animate();
+        }
+
+        function createAvatar(color, icon) {
+            const group = new THREE.Group();
+            
+            // גוף מודרני יותר - צילינדר עם קצוות מעוגלים
+            const bodyGeometry = new THREE.CylinderGeometry(0.35, 0.35, 1.2, 16);
+            const bodyMaterial = new THREE.MeshStandardMaterial({ 
+                color,
+                roughness: 0.5,
+                metalness: 0.5,
+                emissive: color,
+                emissiveIntensity: 0.1
+            });
+            const body = new THREE.Mesh(bodyGeometry, bodyMaterial);
+            body.position.y = 0.9;
+            body.castShadow = true;
+            body.receiveShadow = true;
+            group.add(body);
+
+            // ראש מודרני יותר
+            const headGeometry = new THREE.SphereGeometry(0.45, 32, 32);
+            const headMaterial = new THREE.MeshStandardMaterial({ 
+                color,
+                roughness: 0.4,
+                metalness: 0.6,
+                emissive: color,
+                emissiveIntensity: 0.15
+            });
+            const head = new THREE.Mesh(headGeometry, headMaterial);
+            head.position.y = 1.9;
+            head.castShadow = true;
+            head.receiveShadow = true;
+            group.add(head);
+
+            // עיניים מודרניות יותר
+            const eyeGeometry = new THREE.SphereGeometry(0.1, 16, 16);
+            const eyeMaterial = new THREE.MeshStandardMaterial({ 
+                color: 0xffffff,
+                emissive: 0xffffff,
+                emissiveIntensity: 0.5
+            });
+            
+            const leftEye = new THREE.Mesh(eyeGeometry, eyeMaterial);
+            leftEye.position.set(-0.18, 2.0, 0.38);
+            group.add(leftEye);
+            
+            const rightEye = new THREE.Mesh(eyeGeometry, eyeMaterial);
+            rightEye.position.set(0.18, 2.0, 0.38);
+            group.add(rightEye);
+
+            // אישונים מתקדמים
+            const pupilGeometry = new THREE.SphereGeometry(0.05, 12, 12);
+            const pupilMaterial = new THREE.MeshStandardMaterial({ 
+                color: 0x0066ff,
+                emissive: 0x0066ff,
+                emissiveIntensity: 0.8
+            });
+            
+            const leftPupil = new THREE.Mesh(pupilGeometry, pupilMaterial);
+            leftPupil.position.set(-0.18, 2.0, 0.42);
+            group.add(leftPupil);
+            
+            const rightPupil = new THREE.Mesh(pupilGeometry, pupilMaterial);
+            rightPupil.position.set(0.18, 2.0, 0.42);
+            group.add(rightPupil);
+
+            // הוספת תכונות מיוחדות בהתאם לאייקון
+            if (icon === 'user-ninja') {
+                // אוזניים מחודדות לנינג'ה
+                const earGeometry = new THREE.ConeGeometry(0.1, 0.3, 8);
+                const earMaterial = new THREE.MeshStandardMaterial({ color });
+                
+                const leftEar = new THREE.Mesh(earGeometry, earMaterial);
+                leftEar.position.set(-0.5, 2.1, 0);
+                leftEar.rotation.z = -Math.PI / 4;
+                group.add(leftEar);
+                
+                const rightEar = new THREE.Mesh(earGeometry, earMaterial);
+                rightEar.position.set(0.5, 2.1, 0);
+                rightEar.rotation.z = Math.PI / 4;
+                group.add(rightEar);
+            } else if (icon === 'robot') {
+                // אנטנה לרובוט
+                const antennaGeometry = new THREE.CylinderGeometry(0.03, 0.03, 0.5, 8);
+                const antennaMaterial = new THREE.MeshStandardMaterial({ 
+                    color: 0xff0000,
+                    emissive: 0xff0000,
+                    emissiveIntensity: 0.5
+                });
+                const antenna = new THREE.Mesh(antennaGeometry, antennaMaterial);
+                antenna.position.set(0, 2.4, 0);
+                group.add(antenna);
+                
+                // כדור בקצה האנטנה
+                const ballGeometry = new THREE.SphereGeometry(0.08, 8, 8);
+                const ball = new THREE.Mesh(ballGeometry, antennaMaterial);
+                ball.position.set(0, 2.65, 0);
+                group.add(ball);
+            } else if (icon === 'dragon') {
+                // קרניים לדרקון
+                const hornGeometry = new THREE.ConeGeometry(0.12, 0.4, 8);
+                const hornMaterial = new THREE.MeshStandardMaterial({ 
+                    color: 0xff4500,
+                    metalness: 0.8
+                });
+                
+                const leftHorn = new THREE.Mesh(hornGeometry, hornMaterial);
+                leftHorn.position.set(-0.25, 2.3, 0);
+                leftHorn.rotation.z = -0.3;
+                group.add(leftHorn);
+                
+                const rightHorn = new THREE.Mesh(hornGeometry, hornMaterial);
+                rightHorn.position.set(0.25, 2.3, 0);
+                rightHorn.rotation.z = 0.3;
+                group.add(rightHorn);
+            } else if (icon === 'cat' || icon === 'dog') {
+                // אוזניים לחתול/כלב
+                const earGeometry = new THREE.ConeGeometry(0.15, 0.35, 8);
+                const earMaterial = new THREE.MeshStandardMaterial({ color });
+                
+                const leftEar = new THREE.Mesh(earGeometry, earMaterial);
+                leftEar.position.set(-0.35, 2.25, 0);
+                group.add(leftEar);
+                
+                const rightEar = new THREE.Mesh(earGeometry, earMaterial);
+                rightEar.position.set(0.35, 2.25, 0);
+                group.add(rightEar);
+            }
+
+            // תמיד צריך להסתכל קדימה (לכיוון המסך)
+            group.rotation.y = Math.PI;
+
+            group.userData.icon = icon;
+
+            return group;
+        }
+
+        function toggleSitting() {
+            if (isSitting) {
+                // עמידה
+                isSitting = false;
+                if (mySeat) {
+                    mySeat.occupied = false;
+                    mySeat = null;
+                }
+                myAvatar.position.y = 1;
+                myAvatar.rotation.y = Math.PI; // שומרים על הכיוון הנכון
+                showNotification('⬆️ עמדת על הרגליים');
+                
+                if (socket) {
+                    socket.emit('move', {
+                        x: myAvatar.position.x,
+                        y: 1,
+                        z: myAvatar.position.z,
+                        sitting: false
+                    });
+                }
+            } else {
+                // ישיבה
+                const nearestSeat = findNearestSeat();
+                if (nearestSeat && !nearestSeat.occupied) {
+                    isSitting = true;
+                    nearestSeat.occupied = true;
+                    mySeat = nearestSeat;
+                    myAvatar.position.set(
+                        nearestSeat.position.x, 
+                        nearestSeat.position.y - 0.1, 
+                        nearestSeat.position.z
+                    );
+                    // סיבוב האווטר לכיוון המסך
+                    myAvatar.rotation.y = Math.PI;
+                    showNotification('💺 ישבת על הכיסא - תהנה מהסרט!');
+                    
+                    if (socket) {
+                        socket.emit('move', {
+                            x: myAvatar.position.x,
+                            y: nearestSeat.position.y - 0.1,
+                            z: myAvatar.position.z,
+                            sitting: true
+                        });
+                    }
+                } else {
+                    showNotification('❌ אין כיסא קרוב או שהוא תפוס');
+                }
+            }
+        }
+
+        function findNearestSeat() {
+            let nearest = null;
+            let minDist = 2.5; // מרחק מקסימלי
+            
+            seats.forEach(seat => {
+                const dist = Math.sqrt(
+                    Math.pow(myAvatar.position.x - seat.position.x, 2) +
+                    Math.pow(myAvatar.position.z - seat.position.z, 2)
+                );
+                if (dist < minDist && !seat.occupied) {
+                    minDist = dist;
+                    nearest = seat;
+                }
+            });
+            
+            return nearest;
+        }
+
+        function checkSnackBarProximity() {
+            if (!snackStand) return false;
+            
+            const standPos = snackStand.position;
+            const dist = Math.sqrt(
+                Math.pow(myAvatar.position.x - standPos.x, 2) +
+                Math.pow(myAvatar.position.z - standPos.z, 2)
+            );
+            
+            return dist < 4;
+        }
+
+        function updateMoneyDisplay() {
+            document.getElementById('moneyAmount').textContent = `₪${playerMoney}`;
+        }
+
+        function addMoney(amount) {
+            playerMoney += amount;
+            updateMoneyDisplay();
+            showNotification(`💰 קיבלת ${amount} שקלים!`);
+        }
+
+        function buySnack(type) {
+            // בדיקה שאנחנו באמת ליד הדוכן
+            if (!checkSnackBarProximity()) {
+                showNotification('❌ אתה רחוק מדי מהדוכן!');
+                return;
+            }
+
+            const snacks = {
+                popcorn: { name: '🍿 פופקורן גדול', price: 15 },
+                cola: { name: '🥤 קולה קרה', price: 12 },
+                candy: { name: '🍬 ממתקים', price: 10 },
+                nachos: { name: '🧀 נאצ\'וס וגבינה', price: 18 }
+            };
+            
+            const snack = snacks[type];
+            
+            // בדיקת כסף
+            if (playerMoney < snack.price) {
+                showNotification(`❌ אין לך מספיק כסף! צריך ₪${snack.price}, יש לך ₪${playerMoney}`);
+                showNotification('🏒 שחק הוקי קרח כדי להרוויח כסף!');
+                return;
+            }
+            
+            playerMoney -= snack.price;
+            updateMoneyDisplay();
+            inventory.push(snack.name);
+            updateInventory();
+            showNotification(`✅ רכשת ${snack.name} ב-₪${snack.price}!`);
+            
+            if (socket) {
+                socket.emit('chat', { 
+                    username, 
+                    message: `רכש ${snack.name} מהדוכן! 🎉` 
+                });
+            }
+        }
+
+        function updateInventory() {
+            const list = document.getElementById('inventoryList');
+            list.innerHTML = '';
+            
+            if (inventory.length === 0) {
+                list.innerHTML = '<div style="color: #888; font-size: 13px;">טרם רכשת חטיפים</div>';
+            } else {
+                inventory.forEach((item, i) => {
+                    const div = document.createElement('div');
+                    div.className = 'inventoryItem';
+                    div.innerHTML = `${item} <i class="fas fa-times" onclick="removeItem(${i})" style="cursor:pointer;color:#e74c3c;margin-right:10px;"></i>`;
+                    list.appendChild(div);
+                });
+            }
+        }
+
+        function removeItem(index) {
+            const item = inventory[index];
+            inventory.splice(index, 1);
+            updateInventory();
+            showNotification(`😋 אכלת ${item}! טעים!`);
+        }
+
+        function showNotification(message) {
+            const notif = document.getElementById('notification');
+            notif.textContent = message;
+            notif.style.display = 'block';
+            setTimeout(() => {
+                notif.style.display = 'none';
+            }, 2500);
+        }
+
+        // ========== משחק הוקי קרח ==========
+        let hockeyActive = false;
+        let hockeyCanvas, hockeyCtx;
+        let hockeyPlayer1, hockeyPlayer2, hockeyPuck;
+        let hockeyScore = { p1: 0, p2: 0 };
+        let hockeyTime = 60;
+        let hockeyInterval;
+        let hockeyKeys = {};
+
+        function openHockeyGame() {
+            if (hockeyActive) return;
+
+            hockeyActive = true;
+            document.getElementById('hockeyGame').style.display = 'flex';
+            
+            hockeyCanvas = document.getElementById('hockeyCanvas');
+            hockeyCtx = hockeyCanvas.getContext('2d');
+            
+            // איפוס
+            hockeyScore = { p1: 0, p2: 0 };
+            hockeyTime = 60;
+            document.getElementById('hockeyScore').textContent = '0 : 0';
+            document.getElementById('hockeyTimer').textContent = '60s';
+
+            // שחקן 1
+            hockeyPlayer1 = {
+                x: 150,
+                y: 300,
+                width: 40,
+                height: 40,
+                color: '#667eea',
+                speed: 5
+            };
+
+            // שחקן 2
+            hockeyPlayer2 = {
+                x: 650,
+                y: 300,
+                width: 40,
+                height: 40,
+                color: '#e74c3c',
+                speed: 5
+            };
+
+            // דיסקית
+            hockeyPuck = {
+                x: 400,
+                y: 300,
+                radius: 15,
+                vx: 0,
+                vy: 0,
+                speed: 8
+            };
+
+            // טיימר
+            hockeyInterval = setInterval(() => {
+                hockeyTime--;
+                document.getElementById('hockeyTimer').textContent = hockeyTime + 's';
+                
+                if (hockeyTime <= 0) {
+                    endHockeyGame();
+                }
+            }, 1000);
+
+            // מאזיני מקשים
+            document.addEventListener('keydown', hockeyKeyDown);
+            document.addEventListener('keyup', hockeyKeyUp);
+
+            hockeyGameLoop();
+        }
+
+        function closeHockeyGame() {
+            if (!hockeyActive) return;
+            
+            clearInterval(hockeyInterval);
+            hockeyActive = false;
+            document.getElementById('hockeyGame').style.display = 'none';
+            
+            document.removeEventListener('keydown', hockeyKeyDown);
+            document.removeEventListener('keyup', hockeyKeyUp);
+        }
+
+        function endHockeyGame() {
+            clearInterval(hockeyInterval);
+            
+            let winner = '';
+            if (hockeyScore.p1 > hockeyScore.p2) {
+                winner = 'שחקן 1';
+                addMoney(50);
+                showNotification('🎉 שחקן 1 ניצח! +₪50');
+            } else if (hockeyScore.p2 > hockeyScore.p1) {
+                winner = 'שחקן 2';
+                addMoney(50);
+                showNotification('🎉 שחקן 2 ניצח! +₪50');
+            } else {
+                showNotification('🤝 תיקו! אין זוכה');
+            }
+
+            if (socket && winner) {
+                socket.emit('chat', {
+                    username,
+                    message: `זכה במשחק הוקי קרח! 🏒🏆`
+                });
+            }
+
+            setTimeout(() => closeHockeyGame(), 3000);
+        }
+
+        function hockeyKeyDown(e) {
+            hockeyKeys[e.key.toLowerCase()] = true;
+        }
+
+        function hockeyKeyUp(e) {
+            hockeyKeys[e.key.toLowerCase()] = false;
+        }
+
+        function hockeyGameLoop() {
+            if (!hockeyActive) return;
+
+            // ניקוי
+            hockeyCtx.fillStyle = '#e8f4f8';
+            hockeyCtx.fillRect(0, 0, 800, 600);
+
+            // קווים
+            hockeyCtx.strokeStyle = '#3498db';
+            hockeyCtx.lineWidth = 3;
+            
+            // קו אמצע
+            hockeyCtx.setLineDash([10, 10]);
+            hockeyCtx.beginPath();
+            hockeyCtx.moveTo(400, 0);
+            hockeyCtx.lineTo(400, 600);
+            hockeyCtx.stroke();
+            hockeyCtx.setLineDash([]);
+
+            // עיגול אמצע
+            hockeyCtx.beginPath();
+            hockeyCtx.arc(400, 300, 60, 0, Math.PI * 2);
+            hockeyCtx.stroke();
+
+            // שער שמאל
+            hockeyCtx.fillStyle = '#667eea';
+            hockeyCtx.fillRect(0, 200, 20, 200);
+            
+            // שער ימין
+            hockeyCtx.fillStyle = '#e74c3c';
+            hockeyCtx.fillRect(780, 200, 20, 200);
+
+            // תנועת שחקנים
+            if (hockeyKeys['w'] && hockeyPlayer1.y > 0) hockeyPlayer1.y -= hockeyPlayer1.speed;
+            if (hockeyKeys['s'] && hockeyPlayer1.y < 560) hockeyPlayer1.y += hockeyPlayer1.speed;
+            if (hockeyKeys['a'] && hockeyPlayer1.x > 0) hockeyPlayer1.x -= hockeyPlayer1.speed;
+            if (hockeyKeys['d'] && hockeyPlayer1.x < 760) hockeyPlayer1.x += hockeyPlayer1.speed;
+
+            if (hockeyKeys['arrowup'] && hockeyPlayer2.y > 0) hockeyPlayer2.y -= hockeyPlayer2.speed;
+            if (hockeyKeys['arrowdown'] && hockeyPlayer2.y < 560) hockeyPlayer2.y += hockeyPlayer2.speed;
+            if (hockeyKeys['arrowleft'] && hockeyPlayer2.x > 0) hockeyPlayer2.x -= hockeyPlayer2.speed;
+            if (hockeyKeys['arrowright'] && hockeyPlayer2.x < 760) hockeyPlayer2.x += hockeyPlayer2.speed;
+
+            // ציור שחקנים
+            hockeyCtx.fillStyle = hockeyPlayer1.color;
+            hockeyCtx.fillRect(hockeyPlayer1.x, hockeyPlayer1.y, hockeyPlayer1.width, hockeyPlayer1.height);
+            hockeyCtx.fillStyle = 'white';
+            hockeyCtx.font = 'bold 20px Arial';
+            hockeyCtx.fillText('P1', hockeyPlayer1.x + 7, hockeyPlayer1.y + 27);
+
+            hockeyCtx.fillStyle = hockeyPlayer2.color;
+            hockeyCtx.fillRect(hockeyPlayer2.x, hockeyPlayer2.y, hockeyPlayer2.width, hockeyPlayer2.height);
+            hockeyCtx.fillStyle = 'white';
+            hockeyCtx.fillText('P2', hockeyPlayer2.x + 7, hockeyPlayer2.y + 27);
+
+            // תנועת דיסקית
+            hockeyPuck.x += hockeyPuck.vx;
+            hockeyPuck.y += hockeyPuck.vy;
+
+            // התנגשות עם קירות עליון ותחתון
+            if (hockeyPuck.y - hockeyPuck.radius < 0 || hockeyPuck.y + hockeyPuck.radius > 600) {
+                hockeyPuck.vy *= -0.9;
+                hockeyPuck.y = Math.max(hockeyPuck.radius, Math.min(600 - hockeyPuck.radius, hockeyPuck.y));
+            }
+
+            // בדיקת גול
+            if (hockeyPuck.x - hockeyPuck.radius < 20) {
+                if (hockeyPuck.y > 200 && hockeyPuck.y < 400) {
+                    // גול לשחקן 2
+                    hockeyScore.p2++;
+                    document.getElementById('hockeyScore').textContent = hockeyScore.p1 + ' : ' + hockeyScore.p2;
+                    resetPuck();
+                } else {
+                    hockeyPuck.vx *= -0.9;
+                    hockeyPuck.x = 20 + hockeyPuck.radius;
+                }
+            }
+
+            if (hockeyPuck.x + hockeyPuck.radius > 780) {
+                if (hockeyPuck.y > 200 && hockeyPuck.y < 400) {
+                    // גול לשחקן 1
+                    hockeyScore.p1++;
+                    document.getElementById('hockeyScore').textContent = hockeyScore.p1 + ' : ' + hockeyScore.p2;
+                    resetPuck();
+                } else {
+                    hockeyPuck.vx *= -0.9;
+                    hockeyPuck.x = 780 - hockeyPuck.radius;
+                }
+            }
+
+            // התנגשות עם שחקן 1
+            if (checkCollision(hockeyPlayer1, hockeyPuck)) {
+                const dx = hockeyPuck.x - (hockeyPlayer1.x + hockeyPlayer1.width / 2);
+                const dy = hockeyPuck.y - (hockeyPlayer1.y + hockeyPlayer1.height / 2);
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                hockeyPuck.vx = (dx / dist) * hockeyPuck.speed;
+                hockeyPuck.vy = (dy / dist) * hockeyPuck.speed;
+            }
+
+            // התנגשות עם שחקן 2
+            if (checkCollision(hockeyPlayer2, hockeyPuck)) {
+                const dx = hockeyPuck.x - (hockeyPlayer2.x + hockeyPlayer2.width / 2);
+                const dy = hockeyPuck.y - (hockeyPlayer2.y + hockeyPlayer2.height / 2);
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                hockeyPuck.vx = (dx / dist) * hockeyPuck.speed;
+                hockeyPuck.vy = (dy / dist) * hockeyPuck.speed;
+            }
+
+            // האטה
+            hockeyPuck.vx *= 0.98;
+            hockeyPuck.vy *= 0.98;
+
+            // ציור דיסקית
+            hockeyCtx.fillStyle = '#2c3e50';
+            hockeyCtx.beginPath();
+            hockeyCtx.arc(hockeyPuck.x, hockeyPuck.y, hockeyPuck.radius, 0, Math.PI * 2);
+            hockeyCtx.fill();
+            
+            hockeyCtx.strokeStyle = 'white';
+            hockeyCtx.lineWidth = 3;
+            hockeyCtx.stroke();
+
+            requestAnimationFrame(hockeyGameLoop);
+        }
+
+        function checkCollision(player, puck) {
+            const closestX = Math.max(player.x, Math.min(puck.x, player.x + player.width));
+            const closestY = Math.max(player.y, Math.min(puck.y, player.y + player.height));
+            const dx = puck.x - closestX;
+            const dy = puck.y - closestY;
+            return (dx * dx + dy * dy) < (puck.radius * puck.radius);
+        }
+
+        function resetPuck() {
+            hockeyPuck.x = 400;
+            hockeyPuck.y = 300;
+            hockeyPuck.vx = 0;
+            hockeyPuck.vy = 0;
+        }
+        // ========== סוף משחק הוקי ==========
+
+        // ========== לובי הוקי אוויר ==========
+        let inLobby = false;
+        let lobbyPlayers = [];
+        let onlineUsers = {};
+
+        function openAirHockeyLobby() {
+            if (airHockeyActive) {
+                showNotification('❌ אתה כבר במשחק!');
+                return;
+            }
+            
+            if (inLobby) {
+                showNotification('⚠️ אתה כבר בלובי!');
+                return;
+            }
+
+            console.log('🔵 פותח לובי הוקי אוויר...');
+            console.log('🔵 Socket מחובר?', socket && socket.connected);
+            console.log('🔵 שם משתמש:', username);
+
+            inLobby = true;
+            document.getElementById('airHockeyLobby').style.display = 'block';
+            
+            // הצטרפות ללובי
+            if (socket && socket.connected) {
+                console.log('🔵 שולח בקשת joinLobby לשרת...');
+                socket.emit('joinLobby', { username });
+            } else {
+                console.error('❌ Socket לא מחובר!');
+                showNotification('❌ שגיאת חיבור - נסה שוב');
+            }
+        }
+
+        function closeAirHockeyLobby() {
+            inLobby = false;
+            document.getElementById('airHockeyLobby').style.display = 'none';
+            
+            // יציאה מהלובי
+            if (socket) {
+                socket.emit('leaveLobby');
+            }
+        }
+
+        function updateLobby(players) {
+            console.log('📊 עדכון לובי - מספר שחקנים:', players.length, players);
+            lobbyPlayers = players;
+            const list = document.getElementById('lobbyPlayerList');
+            const countEl = document.getElementById('lobbyCount');
+            const startBtn = document.getElementById('startGameBtn');
+            
+            if (!list) {
+                console.error('❌ לא נמצא אלמנט lobbyPlayerList');
+                return;
+            }
+            if (!countEl) {
+                console.error('❌ לא נמצא אלמנט lobbyCount');
+                return;
+            }
+            if (!startBtn) {
+                console.error('❌ לא נמצא אלמנט startGameBtn');
+                return;
+            }
+            
+            countEl.textContent = players.length;
+            list.innerHTML = '';
+            
+            players.forEach(player => {
+                console.log('➕ מוסיף שחקן:', player.username);
+                const div = document.createElement('div');
+                div.className = 'playerItem';
+                div.innerHTML = `
+                    <div class="playerName">
+                        <i class="fas fa-user"></i> ${player.username || 'אורח'}
+                    </div>
+                    <div class="playerPing">
+                        <i class="fas fa-signal"></i> ${player.ping || 0}ms
+                    </div>
+                `;
+                list.appendChild(div);
+            });
+            
+            // אפשר התחלה רק אם יש בדיוק 2 שחקנים
+            const canStart = players.length === 2;
+            startBtn.disabled = !canStart;
+            console.log('✅ עדכון לובי הושלם - כפתור התחלה:', canStart ? 'פעיל' : 'לא פעיל');
+        }
+
+        function startAirHockeyFromLobby() {
+            if (lobbyPlayers.length !== 2) {
+                showNotification('❌ דרושים 2 שחקנים!');
+                return;
+            }
+            
+            // שליחת בקשה לשרת להתחיל משחק
+            if (socket) {
+                socket.emit('startLobbyGame');
+            }
+        }
+
+        function startGameFromLobby(data) {
+            closeAirHockeyLobby();
+            showNotification(`🎮 משחק מתחיל!`);
+            
+            setTimeout(() => {
+                startAirHockeyGame(data.isPlayer2);
+            }, 1000);
+        }
+        // ========== סוף לובי הוקי אוויר ==========
+
+        // ========== משחק הוקי אוויר ==========
+        let airHockeyActive = false;
+        let airCanvas, airCtx;
+        let airPaddle1, airPaddle2, airPuck;
+        let airScore = { p1: 0, p2: 0 };
+        let isPlayer1 = false;
+        let opponentSocketId = null;
+
+        function startAirHockeyGame(asPlayer2 = false) {
+            if (airHockeyActive) return;
+            
+            airHockeyActive = true;
+            isPlayer1 = !asPlayer2;
+            document.getElementById('airHockeyGame').style.display = 'flex';
+            
+            airCanvas = document.getElementById('airHockeyCanvas');
+            airCtx = airCanvas.getContext('2d');
+            
+            // איפוס
+            airScore = { p1: 0, p2: 0 };
+            document.getElementById('airHockeyScore').textContent = '0 : 0';
+
+            // מחבט שחקן 1
+            airPaddle1 = {
+                x: 100,
+                y: 300,
+                radius: 40,
+                color: '#667eea'
+            };
+
+            // מחבט שחקן 2
+            airPaddle2 = {
+                x: 800,
+                y: 300,
+                radius: 40,
+                color: '#f5576c'
+            };
+
+            // דיסקית
+            airPuck = {
+                x: 450,
+                y: 300,
+                radius: 20,
+                vx: 0,
+                vy: 0,
+                speed: 6,
+                maxSpeed: 15
+            };
+
+            // מאזין עכבר
+            airCanvas.addEventListener('mousemove', handleAirHockeyMouseMove);
+            
+            airHockeyGameLoop();
+        }
+
+        function closeAirHockeyGame() {
+            if (!airHockeyActive) return;
+            
+            airHockeyActive = false;
+            document.getElementById('airHockeyGame').style.display = 'none';
+            airCanvas.removeEventListener('mousemove', handleAirHockeyMouseMove);
+            
+            if (socket) {
+                socket.emit('airHockeyClose');
+            }
+        }
+
+        function handleAirHockeyMouseMove(e) {
+            const rect = airCanvas.getBoundingClientRect();
+            const mouseX = e.clientX - rect.left;
+            const mouseY = e.clientY - rect.top;
+            
+            if (isPlayer1) {
+                // שחקן 1 יכול לנוע רק בחצי השמאלי
+                if (mouseX < 450) {
+                    airPaddle1.x = mouseX;
+                    airPaddle1.y = mouseY;
+                    
+                    if (socket) {
+                        socket.emit('airHockeyMove', {
+                            x: airPaddle1.x,
+                            y: airPaddle1.y,
+                            player: 1
+                        });
+                    }
+                }
+            } else {
+                // שחקן 2 יכול לנוע רק בחצי הימני
+                if (mouseX > 450) {
+                    airPaddle2.x = mouseX;
+                    airPaddle2.y = mouseY;
+                    
+                    if (socket) {
+                        socket.emit('airHockeyMove', {
+                            x: airPaddle2.x,
+                            y: airPaddle2.y,
+                            player: 2
+                        });
+                    }
+                }
+            }
+        }
+
+        function airHockeyGameLoop() {
+            if (!airHockeyActive) return;
+
+            // ניקוי
+            const gradient = airCtx.createLinearGradient(0, 0, 900, 600);
+            gradient.addColorStop(0, '#1a1a2e');
+            gradient.addColorStop(1, '#16213e');
+            airCtx.fillStyle = gradient;
+            airCtx.fillRect(0, 0, 900, 600);
+
+            // קו אמצע
+            airCtx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+            airCtx.lineWidth = 4;
+            airCtx.setLineDash([15, 15]);
+            airCtx.beginPath();
+            airCtx.moveTo(450, 0);
+            airCtx.lineTo(450, 600);
+            airCtx.stroke();
+            airCtx.setLineDash([]);
+
+            // עיגול מרכזי
+            airCtx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+            airCtx.lineWidth = 3;
+            airCtx.beginPath();
+            airCtx.arc(450, 300, 80, 0, Math.PI * 2);
+            airCtx.stroke();
+
+            // שערים
+            airCtx.fillStyle = 'rgba(102, 126, 234, 0.3)';
+            airCtx.fillRect(0, 200, 15, 200);
+            
+            airCtx.fillStyle = 'rgba(245, 87, 108, 0.3)';
+            airCtx.fillRect(885, 200, 15, 200);
+
+            // פיזיקת דיסקית (רק שחקן 1 מחשב)
+            if (isPlayer1) {
+                airPuck.x += airPuck.vx;
+                airPuck.y += airPuck.vy;
+
+                // התנגשות עם קירות עליון ותחתון
+                if (airPuck.y - airPuck.radius < 0 || airPuck.y + airPuck.radius > 600) {
+                    airPuck.vy *= -0.95;
+                    airPuck.y = Math.max(airPuck.radius, Math.min(600 - airPuck.radius, airPuck.y));
+                }
+
+                // בדיקת גול
+                if (airPuck.x - airPuck.radius < 15) {
+                    if (airPuck.y > 200 && airPuck.y < 400) {
+                        airScore.p2++;
+                        resetAirPuck();
+                        if (socket) {
+                            socket.emit('airHockeyScore', airScore);
+                        }
+                    } else {
+                        airPuck.vx *= -0.9;
+                        airPuck.x = 15 + airPuck.radius;
+                    }
+                }
+
+                if (airPuck.x + airPuck.radius > 885) {
+                    if (airPuck.y > 200 && airPuck.y < 400) {
+                        airScore.p1++;
+                        resetAirPuck();
+                        if (socket) {
+                            socket.emit('airHockeyScore', airScore);
+                        }
+                    } else {
+                        airPuck.vx *= -0.9;
+                        airPuck.x = 885 - airPuck.radius;
+                    }
+                }
+
+                // התנגשות עם מחבט 1
+                const dist1 = Math.sqrt(
+                    Math.pow(airPuck.x - airPaddle1.x, 2) +
+                    Math.pow(airPuck.y - airPaddle1.y, 2)
+                );
+                if (dist1 < airPuck.radius + airPaddle1.radius) {
+                    const angle = Math.atan2(airPuck.y - airPaddle1.y, airPuck.x - airPaddle1.x);
+                    const speed = Math.min(airPuck.speed + 2, airPuck.maxSpeed);
+                    airPuck.vx = Math.cos(angle) * speed;
+                    airPuck.vy = Math.sin(angle) * speed;
+                    
+                    const overlap = airPuck.radius + airPaddle1.radius - dist1;
+                    airPuck.x += Math.cos(angle) * overlap;
+                    airPuck.y += Math.sin(angle) * overlap;
+                }
+
+                // התנגשות עם מחבט 2
+                const dist2 = Math.sqrt(
+                    Math.pow(airPuck.x - airPaddle2.x, 2) +
+                    Math.pow(airPuck.y - airPaddle2.y, 2)
+                );
+                if (dist2 < airPuck.radius + airPaddle2.radius) {
+                    const angle = Math.atan2(airPuck.y - airPaddle2.y, airPuck.x - airPaddle2.x);
+                    const speed = Math.min(airPuck.speed + 2, airPuck.maxSpeed);
+                    airPuck.vx = Math.cos(angle) * speed;
+                    airPuck.vy = Math.sin(angle) * speed;
+                    
+                    const overlap = airPuck.radius + airPaddle2.radius - dist2;
+                    airPuck.x += Math.cos(angle) * overlap;
+                    airPuck.y += Math.sin(angle) * overlap;
+                }
+
+                // חיכוך
+                airPuck.vx *= 0.995;
+                airPuck.vy *= 0.995;
+
+                // שליחת עדכון דיסקית
+                if (socket && (Math.abs(airPuck.vx) > 0.1 || Math.abs(airPuck.vy) > 0.1)) {
+                    socket.emit('airHockeyPuck', {
+                        x: airPuck.x,
+                        y: airPuck.y,
+                        vx: airPuck.vx,
+                        vy: airPuck.vy
+                    });
+                }
+            }
+
+            // ציור מחבטים
+            drawAirPaddle(airPaddle1);
+            drawAirPaddle(airPaddle2);
+
+            // ציור דיסקית
+            const puckGradient = airCtx.createRadialGradient(
+                airPuck.x, airPuck.y, 0,
+                airPuck.x, airPuck.y, airPuck.radius
+            );
+            puckGradient.addColorStop(0, '#fff');
+            puckGradient.addColorStop(0.5, '#e0e0e0');
+            puckGradient.addColorStop(1, '#888');
+            
+            airCtx.fillStyle = puckGradient;
+            airCtx.beginPath();
+            airCtx.arc(airPuck.x, airPuck.y, airPuck.radius, 0, Math.PI * 2);
+            airCtx.fill();
+            
+            airCtx.strokeStyle = '#333';
+            airCtx.lineWidth = 3;
+            airCtx.stroke();
+
+            requestAnimationFrame(airHockeyGameLoop);
+        }
+
+        function drawAirPaddle(paddle) {
+            const gradient = airCtx.createRadialGradient(
+                paddle.x, paddle.y, 0,
+                paddle.x, paddle.y, paddle.radius
+            );
+            gradient.addColorStop(0, paddle.color);
+            gradient.addColorStop(1, paddle.color + '80');
+            
+            airCtx.fillStyle = gradient;
+            airCtx.beginPath();
+            airCtx.arc(paddle.x, paddle.y, paddle.radius, 0, Math.PI * 2);
+            airCtx.fill();
+            
+            airCtx.strokeStyle = '#fff';
+            airCtx.lineWidth = 3;
+            airCtx.stroke();
+        }
+
+        function resetAirPuck() {
+            airPuck.x = 450;
+            airPuck.y = 300;
+            airPuck.vx = (Math.random() - 0.5) * 4;
+            airPuck.vy = (Math.random() - 0.5) * 4;
+            
+            document.getElementById('airHockeyScore').textContent = 
+                airScore.p1 + ' : ' + airScore.p2;
+            
+            // בדיקת סיום משחק
+            if (airScore.p1 >= 7 || airScore.p2 >= 7) {
+                setTimeout(() => {
+                    const winner = airScore.p1 >= 7 ? 'שחקן 1' : 'שחקן 2';
+                    showNotification(`🏆 ${winner} ניצח במשחק!`);
+                    if (airScore.p1 >= 7 && isPlayer1) {
+                        addMoney(50);
+                    } else if (airScore.p2 >= 7 && !isPlayer1) {
+                        addMoney(50);
+                    }
+                    setTimeout(() => closeAirHockeyGame(), 3000);
+                }, 500);
+            }
+        }
+        // ========== סוף משחק הוקי אוויר ==========
+
+        function animate() {
+            requestAnimationFrame(animate);
+
+            // בדיקת קרבה לדוכן
+            const nearStand = checkSnackBarProximity();
+            const snackBar = document.getElementById('snackBar');
+            if (nearStand && !isSitting) {
+                snackBar.style.display = 'block';
+            } else {
+                snackBar.style.display = 'none';
+            }
+
+            if (!isSitting) {
+                const speed = 0.18;
+                let moved = false;
+
+                if (keys['w'] || keys['arrowup']) {
+                    myAvatar.position.z -= speed;
+                    moved = true;
+                }
+                if (keys['s'] || keys['arrowdown']) {
+                    myAvatar.position.z += speed;
+                    moved = true;
+                }
+                if (keys['a'] || keys['arrowleft']) {
+                    myAvatar.position.x -= speed;
+                    moved = true;
+                }
+                if (keys['d'] || keys['arrowright']) {
+                    myAvatar.position.x += speed;
+                    moved = true;
+                }
+
+                // הגבלות תנועה
+                myAvatar.position.x = Math.max(-30, Math.min(30, myAvatar.position.x));
+                myAvatar.position.z = Math.max(-5, Math.min(25, myAvatar.position.z));
+
+                if (moved && socket) {
+                    socket.emit('move', {
+                        x: myAvatar.position.x,
+                        y: myAvatar.position.y,
+                        z: myAvatar.position.z,
+                        sitting: false
+                    });
+                }
+            }
+
+            // מצלמה חכמה
+            if (isSitting) {
+                camera.position.x = myAvatar.position.x;
+                camera.position.z = myAvatar.position.z + 8;
+                camera.position.y = 5;
+                camera.lookAt(0, 14, -15); // מבט למסך הגדול
+            } else {
+                camera.position.x = myAvatar.position.x;
+                camera.position.z = myAvatar.position.z + 14;
+                camera.position.y = 8;
+                camera.lookAt(myAvatar.position.x, 8, myAvatar.position.z - 8);
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        function initSocket() {
+            socket = io();
+
+            socket.on('connect', () => {
+                console.log('✅ מחובר לשרת');
+                socket.emit('join', { username, avatar: selectedAvatar });
+            });
+
+            socket.on('userCount', (count) => {
+                document.getElementById('userCount').innerHTML = `<i class="fas fa-users"></i> ${count} משתמשים`;
+            });
+
+            socket.on('users', (users) => {
+                onlineUsers = users; // שמירת רשימת משתמשים למערכת ההזמנות
+                
+                Object.keys(avatars).forEach(id => {
+                    if (!users[id]) {
+                        scene.remove(avatars[id]);
+                        delete avatars[id];
+                    }
+                });
+
+                Object.entries(users).forEach(([id, user]) => {
+                    if (id !== socket.id && user.position) {
+                        if (!avatars[id]) {
+                            avatars[id] = createAvatar(0x667eea, user.avatar || 'user');
+                            scene.add(avatars[id]);
+                        }
+                        avatars[id].position.set(user.position.x, user.position.y, user.position.z);
+                    }
+                });
+            });
+
+            socket.on('chat', (data) => {
+                addChatMessage(data.username, data.message);
+            });
+
+            socket.on('videoSync', (data) => {
+                const video = document.getElementById('hiddenVideo');
+                if (data.action === 'play') {
+                    video.currentTime = data.time;
+                    video.play();
+                } else if (data.action === 'pause') {
+                    video.pause();
+                }
+            });
+
+            socket.on('pong', () => {
+                currentPing = Date.now() - lastPingTime;
+                document.getElementById('pingValue').textContent = currentPing;
+            });
+
+            socket.on('signal', async (data) => {
+                if (data.type === 'offer') {
+                    await handleOffer(data);
+                } else if (data.type === 'answer') {
+                    await handleAnswer(data);
+                } else if (data.type === 'ice-candidate') {
+                    await handleIceCandidate(data);
+                }
+            });
+
+            socket.on('userLeft', (id) => {
+                if (peerConnections[id]) {
+                    peerConnections[id].close();
+                    delete peerConnections[id];
+                }
+            });
+
+            // אירועי לובי הוקי אוויר
+            socket.on('lobbyUpdate', (players) => {
+                console.log('🟢 קיבלתי lobbyUpdate מהשרת:', players);
+                console.log('🟢 inLobby =', inLobby);
+                if (inLobby) {
+                    updateLobby(players);
+                } else {
+                    console.warn('⚠️ קיבלתי עדכון לובי אבל inLobby = false');
+                }
+            });
+
+            socket.on('gameStarting', (data) => {
+                startGameFromLobby(data);
+            });
+
+            // אירועי משחק הוקי אוויר
+            socket.on('airHockeyMove', (data) => {
+                if (data.player === 1) {
+                    airPaddle1.x = data.x;
+                    airPaddle1.y = data.y;
+                } else {
+                    airPaddle2.x = data.x;
+                    airPaddle2.y = data.y;
+                }
+            });
+
+            socket.on('airHockeyPuck', (data) => {
+                if (!isPlayer1) {
+                    airPuck.x = data.x;
+                    airPuck.y = data.y;
+                    airPuck.vx = data.vx;
+                    airPuck.vy = data.vy;
+                }
+            });
+
+            socket.on('airHockeyScore', (score) => {
+                airScore = score;
+                document.getElementById('airHockeyScore').textContent = 
+                    airScore.p1 + ' : ' + airScore.p2;
+            });
+        }
+
+        function startPingMonitor() {
+            setInterval(() => {
+                if (socket && socket.connected) {
+                    lastPingTime = Date.now();
+                    socket.emit('ping');
+                }
+            }, 2000);
+        }
+
+        function addChatMessage(user, message) {
+            const chatMessages = document.getElementById('chatMessages');
+            const msgDiv = document.createElement('div');
+            msgDiv.className = 'chatMessage';
+            msgDiv.innerHTML = `<span class="username">${user}:</span> ${message}`;
+            chatMessages.appendChild(msgDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        document.getElementById('sendBtn').onclick = sendMessage;
+        document.getElementById('chatInput').onkeypress = (e) => {
+            if (e.key === 'Enter') sendMessage();
+        };
+
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            if (message && socket) {
+                socket.emit('chat', { username, message });
+                input.value = '';
+            }
+        }
+
+        function togglePlay() {
+            const video = document.getElementById('hiddenVideo');
+            const btn = document.getElementById('playBtn');
+            
+            if (video.paused) {
+                video.play();
+                btn.innerHTML = '<i class="fas fa-pause"></i> עצור';
+                socket.emit('videoSync', { action: 'play', time: video.currentTime });
+            } else {
+                video.pause();
+                btn.innerHTML = '<i class="fas fa-play"></i> הפעל';
+                socket.emit('videoSync', { action: 'pause', time: video.currentTime });
+            }
+        }
+
+        async function initVoiceChat() {
+            try {
+                // הגדרות אודיו משופרות לאיכות גבוהה
+                localStream = await navigator.mediaDevices.getUserMedia({ 
+                    audio: {
+                        echoCancellation: true,
+                        noiseSuppression: true,
+                        autoGainControl: true,
+                        sampleRate: 48000,
+                        channelCount: 2,
+                        sampleSize: 16,
+                        latency: 0
+                    } 
+                });
+                console.log('🎤 מיקרופון מוכן באיכות גבוהה');
+            } catch (err) {
+                console.error('❌ לא ניתן לגשת למיקרופון:', err);
+                showNotification('⚠️ לא ניתן לגשת למיקרופון');
+            }
+        }
+
+        const voiceBtn = document.getElementById('voiceBtn');
+        let isTransmitting = false;
+
+        voiceBtn.addEventListener('mousedown', startTransmit);
+        voiceBtn.addEventListener('mouseup', stopTransmit);
+        voiceBtn.addEventListener('touchstart', startTransmit);
+        voiceBtn.addEventListener('touchend', stopTransmit);
+
+        async function startTransmit() {
+            if (!localStream) {
+                showNotification('⚠️ מיקרופון לא זמין');
+                return;
+            }
+            
+            isTransmitting = true;
+            voiceBtn.classList.add('active');
+
+            const users = Object.keys(avatars);
+            for (const userId of users) {
+                await createPeerConnection(userId);
+            }
+        }
+
+        function stopTransmit() {
+            isTransmitting = false;
+            voiceBtn.classList.remove('active');
+
+            Object.values(peerConnections).forEach(pc => pc.close());
+            peerConnections = {};
+        }
+
+        async function createPeerConnection(userId) {
+            const pc = new RTCPeerConnection({
+                iceServers: [
+                    { urls: 'stun:stun.l.google.com:19302' },
+                    { urls: 'stun:stun1.l.google.com:19302' }
+                ]
+            });
+
+            localStream.getTracks().forEach(track => {
+                pc.addTrack(track, localStream);
+            });
+
+            pc.onicecandidate = (event) => {
+                if (event.candidate) {
+                    socket.emit('signal', {
+                        to: userId,
+                        type: 'ice-candidate',
+                        candidate: event.candidate
+                    });
+                }
+            };
+
+            pc.ontrack = (event) => {
+                const audio = new Audio();
+                audio.srcObject = event.streams[0];
+                audio.volume = 1.0; // ווליום מלא
+                audio.play().catch(e => console.log('שגיאה בהפעלת אודיו:', e));
+            };
+
+            peerConnections[userId] = pc;
+
+            // הגדרות אודיו משופרות
+            const offer = await pc.createOffer({
+                offerToReceiveAudio: true,
+                voiceActivityDetection: false
+            });
+            await pc.setLocalDescription(offer);
+
+            socket.emit('signal', {
+                to: userId,
+                type: 'offer',
+                offer: pc.localDescription
+            });
+        }
+
+        async function handleOffer(data) {
+            const pc = new RTCPeerConnection({
+                iceServers: [
+                    { urls: 'stun:stun.l.google.com:19302' },
+                    { urls: 'stun:stun1.l.google.com:19302' }
+                ]
+            });
+
+            pc.onicecandidate = (event) => {
+                if (event.candidate) {
+                    socket.emit('signal', {
+                        to: data.from,
+                        type: 'ice-candidate',
+                        candidate: event.candidate
+                    });
+                }
+            };
+
+            pc.ontrack = (event) => {
+                const audio = new Audio();
+                audio.srcObject = event.streams[0];
+                audio.volume = 1.0; // ווליום מלא
+                audio.play().catch(e => console.log('שגיאה בהפעלת אודיו:', e));
+            };
+
+            await pc.setRemoteDescription(new RTCSessionDescription(data.offer));
+            const answer = await pc.createAnswer();
+            await pc.setLocalDescription(answer);
+
+            socket.emit('signal', {
+                to: data.from,
+                type: 'answer',
+                answer: pc.localDescription
+            });
+
+            peerConnections[data.from] = pc;
+        }
+
+        async function handleAnswer(data) {
+            const pc = peerConnections[data.from];
+            if (pc) {
+                await pc.setRemoteDescription(new RTCSessionDescription(data.answer));
+            }
+        }
+
+        async function handleIceCandidate(data) {
+            const pc = peerConnections[data.from];
+            if (pc) {
+                await pc.addIceCandidate(new RTCIceCandidate(data.candidate));
+            }
+        }
+
+        // אתחול
+        updateInventory();
+    </script>
+</body>
+</html>
